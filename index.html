@@ -526,6 +526,7 @@ html.xvon .xvt{opacity:0;pointer-events:none}
 .xr span{flex:1;min-width:0}.xr em{font-style:normal;color:var(--mut);font-size:12px}
 .xr.on,.xr:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}.xr.on b{background:var(--acc);color:var(--accfg)}
 @media(max-width:900px){#xvp{right:60px;left:0;top:auto;bottom:0;width:auto;max-height:42vh;max-height:42dvh;border-radius:var(--r) var(--r) 0 0;border-bottom:0}}
+.xb:not(.sel){display:none}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}
@@ -1310,28 +1311,32 @@ const fitInto = (holder, o, size = 4.5) => { const b = new THREE.Box3().setFromO
     const ov = document.createElement('div'); ov.id = 'xv'; ov.hidden = true;
     ov.innerHTML = `<svg id="xvl" aria-hidden="true"></svg><div id="xvb"></div>
       <aside id="xvp" role="dialog" aria-label="Exploded view parts list"><div class="xvh"><div><div class="kick">Exploded view</div><h3>6-axis MIG welding robot</h3></div><button type="button" class="btn pri" id="xvx">Assemble</button></div>
-      <p class="xvn">Representative drive-train layout of a typical servo-driven 6-axis arm, drawn for illustration (not a specific manufacturer's design). Drag to rotate. Select a part to highlight it.</p>
+      <p class="xvn">Representative drive-train layout of a typical servo-driven 6-axis arm, drawn for illustration (not a specific manufacturer's design). Drag to rotate. Tap a part in the list to show its label and highlight it.</p>
       <div class="xvlist">${AX.map(([k, lab]) => { const rows = named.filter(x => x.it.ax === k); return rows.length ? `<div class="xvg">${lab}</div>` + rows.map(x => `<button type="button" class="xr" data-i="${x.i}"><b>${x.n}</b><span>${esc(x.it.name)}</span>${x.it.q > 1 ? `<em>×${x.it.q}</em>` : ''}</button>`).join('') : ''; }).join('')}</div></aside>`;
     document.body.appendChild(ov);
     const svg = ov.querySelector('#xvl'), bw = ov.querySelector('#xvb'), NS = 'http://www.w3.org/2000/svg', B = {};
     named.forEach(x => { const l = document.createElementNS(NS, 'line'), d = document.createElementNS(NS, 'circle'); d.setAttribute('r', 2.6); svg.append(l, d);
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'xb'; b.tabIndex = -1; b.dataset.i = x.i; b.textContent = x.n; b.setAttribute('aria-label', x.it.name); bw.appendChild(b); B[x.i] = { l, d, b, x: 0, y: 0, init: false }; });
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'xb'; b.tabIndex = -1; b.dataset.i = x.i; b.textContent = x.n; b.setAttribute('aria-label', x.it.name); bw.appendChild(b); l.style.display = d.style.display = 'none'; B[x.i] = { l, d, b, x: 0, y: 0, init: false }; });
     // highlight a part by swapping its meshes to an accent material (children that are separate parts keep their own look)
     const HLM = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x2f6bff, emissiveIntensity: .9, metalness: .2, roughness: .4 }); let hl = [];
     const setHi = i => { if (i === hi) return; hl.forEach(([m, om]) => { m.material = om; }); hl = []; hi = i;
       ov.querySelectorAll('.xr.on,.xb.on').forEach(e => e.classList.remove('on')); if (i < 0) return;
       ov.querySelectorAll(`[data-i="${i}"]`).forEach(e => e.classList.add('on'));
       const root = XR[i].o; (function walk(o) { if (o.isMesh) { hl.push([o, o.material]); o.material = HLM; } o.children.forEach(c => { if (c.userData.xi == null || c.userData.xi === i) walk(c); }); })(root); };
-    ov.addEventListener('pointerover', e => { const t = e.target.closest('[data-i]'); setHi(t ? +t.dataset.i : -1); });
-    ov.addEventListener('focusin', e => { const t = e.target.closest('[data-i]'); setHi(t ? +t.dataset.i : -1); });
-    ov.addEventListener('pointerleave', () => setHi(-1));
+    // Balloons are hidden until a part is picked: tapping a row in the list (or its balloon) pins that one part's balloon + leader and keeps it highlighted; tap again to clear. Hover only previews the highlight.
+    let hov = -1, sel = -1; const sync = () => setHi(sel >= 0 ? sel : hov);
+    const setSel = i => { if (sel >= 0) { const o = B[sel]; o.b.classList.remove('sel'); o.l.style.display = o.d.style.display = 'none'; } sel = i; if (i >= 0) { const o = B[i]; o.init = false; o.b.classList.add('sel'); o.l.style.display = o.d.style.display = ''; } sync(); };
+    const track = e => { const t = e.target.closest('[data-i]'); hov = t ? +t.dataset.i : -1; sync(); };
+    ov.addEventListener('pointerover', track); ov.addEventListener('focusin', track);
+    ov.addEventListener('pointerleave', () => { hov = -1; sync(); });
+    ov.addEventListener('click', e => { const t = e.target.closest('.xr,.xb'); if (!t) return; const i = +t.dataset.i; setSel(sel === i ? -1 : i); });
     // drag to rotate
     ov.addEventListener('pointerdown', e => { if (e.target.closest('#xvp,.xb')) return; dr = e.clientX; lastTouch = performance.now(); try { ov.setPointerCapture(e.pointerId); } catch (er) {} });
     ov.addEventListener('pointermove', e => { if (dr != null) { yawD += (e.clientX - dr) * .008; dr = e.clientX; lastTouch = performance.now(); } });
     const endDrag = () => { dr = null; }; ov.addEventListener('pointerup', endDrag); ov.addEventListener('pointercancel', endDrag);
     const btn = document.getElementById('exbtn');
     const open = () => { if (exOn) return; closing = false; exOn = true; yawA = .9; yawD = 0; lastTouch = performance.now(); ov.hidden = false; ov.classList.remove('out'); root.classList.add('xvon'); btn && btn.setAttribute('aria-expanded', 'true'); setTimeout(() => { const x = ov.querySelector('#xvx'); x && x.focus({ preventScroll: true }); }, 60); };
-    const close = (focus = true) => { if (!exOn) return; exOn = false; closing = true; ov.classList.add('out'); setHi(-1); root.classList.remove('xvon'); btn && btn.setAttribute('aria-expanded', 'false'); if (focus === true && btn) btn.focus({ preventScroll: true }); };
+    const close = (focus = true) => { if (!exOn) return; exOn = false; closing = true; ov.classList.add('out'); setSel(-1); hov = -1; setHi(-1); root.classList.remove('xvon'); btn && btn.setAttribute('aria-expanded', 'false'); if (focus === true && btn) btn.focus({ preventScroll: true }); };
     btn && btn.addEventListener('click', open); ov.querySelector('#xvx').addEventListener('click', () => close());
     // Tapping a section tab (top nav or the side dock) closes the exploded view and lets the link scroll to its section: the scroll lock is released first, so the jump works.
     document.addEventListener('click', e => { if (!exOn) return; const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.closest('nav,#dock')) close(false); }, true);
@@ -1350,7 +1355,7 @@ const fitInto = (holder, o, size = 4.5) => { const b = new THREE.Box3().setFromO
       place(cam) {   // after render: project each part's anchor, push balloons off the model, keep them apart
         if (ov.hidden) return; const w = innerWidth, h = innerHeight, vis = cl((ex - .45) * 3); ov.style.setProperty('--xo', vis.toFixed(2)); let cx = 0, cy = 0, n = 0;
         for (const x of named) { const it = x.it; v.copy(it.a).applyMatrix4(it.o.matrixWorld).project(cam); const b = B[x.i]; b.ax = (v.x * .5 + .5) * w; b.ay = (-v.y * .5 + .5) * h; cx += b.ax; cy += b.ay; n++; }
-        if (!n) return; cx /= n; cy /= n; const act = named.map(x => B[x.i]);
+        if (!n) return; cx /= n; cy /= n; const act = sel >= 0 ? [B[sel]] : [];
         act.forEach(b => { let dx = b.ax - cx, dy = b.ay - cy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const tx = b.ax + dx * 40, ty = b.ay + dy * 40; if (!b.init) { b.x = tx; b.y = ty; b.init = true; } b.x += (tx - b.x) * .3; b.y += (ty - b.y) * .3; });
         for (let it = 0; it < 3; it++) for (let i = 0; i < act.length; i++) for (let j = i + 1; j < act.length; j++) { const A = act[i], C = act[j]; let dx = C.x - A.x, dy = C.y - A.y; const dd = Math.hypot(dx, dy); if (dd < 25) { const push = (25 - dd) / 2 + .01; dx = dd ? dx / dd : 1; dy = dd ? dy / dd : 0; A.x -= dx * push; A.y -= dy * push; C.x += dx * push; C.y += dy * push; } }
         act.forEach(b => { b.x = Math.min(w - 16, Math.max(16, b.x)); b.y = Math.min(h - 16, Math.max(70, b.y)); b.b.style.transform = `translate(${b.x - 11}px,${b.y - 11}px)`; b.l.setAttribute('x1', b.ax); b.l.setAttribute('y1', b.ay); b.l.setAttribute('x2', b.x); b.l.setAttribute('y2', b.y); b.d.setAttribute('cx', b.ax); b.d.setAttribute('cy', b.ay); }); },
