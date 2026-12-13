@@ -497,6 +497,35 @@ details.job::after{content:"";position:absolute;inset:-4px;border-radius:16px;po
 @keyframes ringglow{0%{opacity:0}30%{opacity:1}65%,100%{opacity:0}}
 details.job[open]::after,details.job:has(summary:focus-visible)::after{animation:ringglow 2s ease-in-out infinite}
 @media(hover:hover){details.job:hover::after{animation:ringglow 2s ease-in-out infinite}}
+
+/* Exploded view */
+html.xvon{overflow:hidden;scrollbar-gutter:stable}
+html.xvon #hero{background:none}
+html.xvon #hero-text,html.xvon #hero .hero-stats{opacity:0;pointer-events:none}
+html.xvon .xvt{opacity:0;pointer-events:none}
+#xv.out{opacity:0;pointer-events:none;transition:opacity .22s ease}
+#hero{position:relative}
+.xvt{position:absolute;left:77%;top:76vh;top:76svh;transform:translateX(-50%);z-index:2;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--txt);font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;cursor:pointer;min-height:40px;white-space:nowrap;transition:opacity .35s,border-color .2s,background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.xvt svg{color:var(--acct)}.xvt:hover{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+@media(max-width:900px){.xvt{left:auto;right:64px;transform:none}}
+@media(max-width:1024px),(hover:none) and (pointer:coarse) and (max-width:1400px){#xvp{right:64px}}
+#hero-text,#hero .hero-stats,#hero{transition:opacity .45s ease,background .45s ease}
+#xv{position:fixed;inset:0;z-index:50;touch-action:none;cursor:grab;--xo:0}
+#xv:active{cursor:grabbing}
+#xvl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:var(--xo)}
+#xvl line{stroke:var(--mut);stroke-width:1;opacity:.75}#xvl circle{fill:var(--acc)}
+#xvb{position:absolute;inset:0;pointer-events:none;opacity:var(--xo)}
+.xb{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--acc);background:var(--bg);color:var(--txt);font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;will-change:transform}
+.xb.on,.xb:focus-visible{background:var(--acc);color:var(--accfg);outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:3px;z-index:2}
+#xvp{position:absolute;right:16px;top:72px;width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px);overflow:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 10px;cursor:default;touch-action:pan-y;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.xvh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:sticky;top:-16px;z-index:3;margin:-16px -16px 0;padding:16px 16px 10px;background:var(--panel);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}.xvh h3{margin:2px 0 0;font-size:1.05rem;letter-spacing:-.01em}.xvh .btn{margin:0;padding:8px 16px;font-size:14px;flex:none}
+.xvn{color:var(--mut);font-size:12.5px;line-height:1.5;margin:10px 0 6px}
+.xvg{font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--acct);margin:14px 0 4px}
+.xr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 6px;color:var(--txt);font:inherit;font-size:13px;line-height:1.3;cursor:pointer;min-height:34px}
+.xr b{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--acc);display:grid;place-items:center;font:700 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace}
+.xr span{flex:1;min-width:0}.xr em{font-style:normal;color:var(--mut);font-size:12px}
+.xr.on,.xr:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}.xr.on b{background:var(--acc);color:var(--accfg)}
+@media(max-width:900px){#xvp{right:60px;left:0;top:auto;bottom:0;width:auto;max-height:42vh;max-height:42dvh;border-radius:var(--r) var(--r) 0 0;border-bottom:0}}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}
@@ -566,6 +595,10 @@ $('#hero-text').innerHTML = `
   <div class="typed" id="typed"></div>
   <p>${esc(P.tagline)}</p>
   <a class="btn pri" href="#projects"><span>Explore projects</span><span class="arw" aria-hidden="true">&rarr;</span></a><a class="btn" href="#contact">Get in touch</a>`;
+$('#hero').insertAdjacentHTML('beforeend', `<button type="button" id="exbtn" class="xvt" aria-haspopup="dialog" aria-label="Open exploded view of the robot"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3.5-7 3.5-7-3.5z"/><path d="M5 11.5l7 3.5 7-3.5"/><path d="M5 16l7 3.5 7-3.5"/></svg><span>Exploded view</span></button>`);
+// keep the trigger beside the robot, just above the stats row, at any screen size
+const placeXT = () => { const b = $('#exbtn'), st = document.querySelector('#hero .hero-stats'); if (b && st) b.style.top = Math.max(70, st.offsetTop - b.offsetHeight - 16) + 'px'; };
+placeXT(); addEventListener('resize', placeXT); addEventListener('load', placeXT); if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeXT); if (window.ResizeObserver) new ResizeObserver(placeXT).observe($('#hero'));
 
 const sec = (id,title,inner,cls='') => `<section class="s ${cls}" id="${id}"><div class="wrap"><h2>${esc(title)}</h2>${inner}</div></section>`;
 const catSet = [...new Set(D.projects.flatMap(p => p.tag.split('·').map(s => s.trim())))];
@@ -737,7 +770,7 @@ if (!reduce) $$('.card').forEach(c => {
 /* ---------- Procedural placeholder models ---------- */
 const mat = (c, m = .5, r = .4) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r });
 const box = (w,h,d,c) => new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat(c));
-const cyl = (r,h,c) => new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28), mat(c));
+const cyl = (r,h,c) => new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48), mat(c));
 const at = (o,x,y,z) => (o.position.set(x,y,z), o);
 const BLUE = 0x2f6bff, ORG = 0xfb923c, GRY = 0x64748b, DK = 0x1e293b;
 /* Shape helpers for the detailed industrial robot */
@@ -769,12 +802,15 @@ function buildPlaceholder(type, opts) {
     g.add(at(cyl(1,.4,DK),0,.2,0));
     const sh = new THREE.Group(); sh.position.y = .4; g.add(sh); sh.add(at(cyl(.45,1,GRY),0,.5,0));
     const l1 = new THREE.Group(); l1.position.y = 1; sh.add(l1); l1.add(at(box(.4,2,.4,BLUE),0,1,0));
-    const l2 = new THREE.Group(); l2.position.y = 2; l1.add(l2); l2.add(new THREE.Mesh(new THREE.SphereGeometry(.35,20,20), mat(ORG)));
+    const l2 = new THREE.Group(); l2.position.y = 2; l1.add(l2); l2.add(new THREE.Mesh(new THREE.SphereGeometry(.35,32,24), mat(ORG)));
     l2.add(at(box(.3,1.7,.3,BLUE),0,.85,0)); l2.add(at(box(.7,.2,.3,ORG),0,1.75,0));
     g.userData.tick = t => { sh.rotation.y = Math.sin(t*.6)*1.1; l1.rotation.z = .5+Math.sin(t*.9)*.35; l2.rotation.z = -.9+Math.sin(t*1.3)*.4; };
   } else if (type === 'robot') {
     // Six-axis industrial arm in the style of a heavy-payload manipulator, fitted with a MIG welding torch (A1 base swing, A2 lower arm, A3 elbow, A4 forearm roll, A5 wrist bend, A6 flange roll).
-    const paint = new THREE.MeshPhysicalMaterial({ color: 0xf0480a, metalness: .1, roughness: .42, clearcoat: 1, clearcoatRoughness: .12 });
+    // Exploded-view registry (hero robot only): every part that can slide out along its axis, with its explode offset (parent frame), stagger, BOM name/qty and balloon anchor.
+    const XV = !!(opts && opts.explode), XR = [];
+    const rg = (o, name, off, p = {}) => { if (XV) { o.userData.xi = XR.length; XR.push({ o, name, off: new THREE.Vector3(off[0], off[1], off[2]), d: p.d || 0, a: new THREE.Vector3(...(p.a || [0, 0, 0])), q: p.q || 1, ax: p.ax || '', hide: !!p.hide, p0: o.position.clone() }); } return o; };
+    const paint = new THREE.MeshPhysicalMaterial({ color: 0xf0480a, metalness: .1, roughness: .42, clearcoat: 1, clearcoatRoughness: .12, transparent: XV });
     const dark = new THREE.MeshStandardMaterial({ color: 0x23282f, metalness: .55, roughness: .5 });
     const steel = new THREE.MeshStandardMaterial({ color: 0xaeb7c2, metalness: .9, roughness: .28 });
     const cap = new THREE.MeshStandardMaterial({ color: 0x59626d, metalness: .75, roughness: .32 });
@@ -783,72 +819,95 @@ function buildPlaceholder(type, opts) {
     const led = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1 });
     const arc = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x6cc4ff, emissiveIntensity: 2.5, transparent: true, opacity: .95 });
     const M = (geo, m) => new THREE.Mesh(geo, m);
-    const cylZ = (r, h, m, x = 0, y = 0, z = 0) => { const c = M(new THREE.CylinderGeometry(r, r, h, 32), m); c.rotation.x = Math.PI / 2; return at(c, x, y, z); };
-    const cylX = (r1, r2, h, m, x = 0, y = 0, z = 0) => { const c = M(new THREE.CylinderGeometry(r2, r1, h, 32), m); c.rotation.z = Math.PI / 2; return at(c, x, y, z); };
-    const cylY = (r1, r2, h, m, x = 0, y = 0, z = 0) => at(M(new THREE.CylinderGeometry(r2, r1, h, 32), m), x, y, z);
+    const cylZ = (r, h, m, x = 0, y = 0, z = 0) => { const c = M(new THREE.CylinderGeometry(r, r, h, 48), m); c.rotation.x = Math.PI / 2; return at(c, x, y, z); };
+    const cylX = (r1, r2, h, m, x = 0, y = 0, z = 0) => { const c = M(new THREE.CylinderGeometry(r2, r1, h, 48), m); c.rotation.z = Math.PI / 2; return at(c, x, y, z); };
+    const cylY = (r1, r2, h, m, x = 0, y = 0, z = 0) => at(M(new THREE.CylinderGeometry(r2, r1, h, 48), m), x, y, z);
     // bolt circle on a joint cap (axis along z, face at z) or on the flange (axis along x, face at x)
     const boltsZ = (p, r, n, x, y, z, br = .028) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; p.add(cylZ(br, .05, steel, x + Math.cos(a) * r, y + Math.sin(a) * r, z)); } };
     const boltsX = (p, r, n, x, br = .022) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; p.add(cylX(br, br, .05, dark, x, Math.cos(a) * r, Math.sin(a) * r)); } };
+    const harnM = new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: .1, roughness: .5 }), ringGeo = (ro, ri, h) => new THREE.LatheGeometry([[ri, -h / 2], [ro, -h / 2], [ro, h / 2], [ri, h / 2], [ri, -h / 2]].map(p => new THREE.Vector2(p[0], p[1])), 40);
+    // Representative joint drive-train stack along local +y: encoder | servo motor | holding brake | precision reducer | output bearing. L scales along the axis, R across it.
+    const unit = (parent, pos, axis, L, R, tag, o = {}) => {
+      const c = new THREE.Group(); c.position.set(pos[0], pos[1], pos[2]); if (axis === 'x') c.rotation.z = -Math.PI / 2; else if (axis === 'z') c.rotation.x = Math.PI / 2; else if (axis === '-z') c.rotation.x = -Math.PI / 2; parent.add(c);
+      const dl = o.off || { enc: -.85 * L, motor: -.5 * L, brake: .3 * L, red: .7 * L, brg: 1.1 * L }, want = o.parts || ['enc', 'motor', 'brake', 'red', 'brg'], d0 = o.d == null ? .3 : o.d;
+      const mk = {
+        enc: () => { const q = new THREE.Group(); q.add(cylY(.2 * R, .2 * R, .12 * L, cap), cylY(.12 * R, .12 * R, .16 * L, steel)); return [q, -.47 * L, ' encoder (absolute, multi-turn)']; },
+        motor: () => { const q = new THREE.Group(); q.add(cylY(.34 * R, .34 * R, .62 * L, dark)); [-.2, 0, .2].forEach(y => q.add(cylY(.37 * R, .37 * R, .03 * L, steel, 0, y * L, 0))); return [q, 0, ' servo motor (brushless)']; },
+        brake: () => { const q = new THREE.Group(); q.add(cylY(.3 * R, .3 * R, .12 * L, brass), cylY(.24 * R, .24 * R, .16 * L, dark)); return [q, .4 * L, ' holding brake']; },
+        red: () => { const q = new THREE.Group(); q.add(cylY(.5 * R, .5 * R, .34 * L, steel)); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; q.add(cylY(.025 * R, .025 * R, .04, dark, Math.cos(a) * .4 * R, .18 * L, Math.sin(a) * .4 * R)); } return [q, .72 * L, ' precision reducer']; },
+        brg: () => { const q = new THREE.Group(); q.add(M(ringGeo(.62 * R, .42 * R, .12 * L), cap)); return [q, 1.02 * L, ' output bearing (cross-roller)']; } };
+      want.forEach((k, i) => { const [q, y, nm] = mk[k](); q.position.y = y; c.add(q); rg(q, tag + nm, [0, dl[k], 0], { d: d0 + i * .03, ax: tag, hide: true, a: [.32 * R, 0, 0] }); });
+      return c; };
     // soft contact shadow so the robot sits on the grid
     const sc = document.createElement('canvas'); sc.width = sc.height = 128; const cx = sc.getContext('2d'), gr = cx.createRadialGradient(64, 64, 4, 64, 64, 64);
     gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
     const blob = M(new THREE.CircleGeometry(3.6, 48), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     blob.rotation.x = -Math.PI / 2; blob.position.y = .012; g.add(blob);
     // Base plate with hex anchor bolts and washers, painted pedestal, connector panel
-    g.add(at(M(new THREE.BoxGeometry(2.7, .14, 2.7), dark), 0, .07, 0));
+    g.add(rg(at(M(new THREE.BoxGeometry(2.7, .14, 2.7), dark), 0, .07, 0), 'Base plate with anchor bolts', [0, 0, 0], { ax: 'Base', a: [1.2, .07, 1.2] }));
     [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]].forEach(([x, z]) => { g.add(at(M(new THREE.CylinderGeometry(.16, .16, .03, 24), steel), x, .155, z)); g.add(at(M(new THREE.CylinderGeometry(.09, .09, .1, 6), steel), x, .22, z)); });
-    g.add(at(M(new THREE.LatheGeometry([[0, 0], [1.25, 0], [1.25, .1], [1.12, .16], [1.0, .5], [.94, .76], [.9, .84], [0, .84]].map(p => new THREE.Vector2(p[0], p[1])), 56), paint), 0, .14, 0));
+    g.add(rg(at(M(new THREE.LatheGeometry([[0, 0], [1.25, 0], [1.25, .1], [1.12, .16], [1.0, .5], [.94, .76], [.9, .84], [0, .84]].map(p => new THREE.Vector2(p[0], p[1])), 56), paint), 0, .14, 0), 'Pedestal casting', [0, 0, 0], { ax: 'Base', a: [.97, .5, 0] }));
     g.add(at(M(new THREE.CylinderGeometry(1.0, 1.0, .05, 56), dark), 0, .14 + .84, 0));
-    const panel = at(M(new THREE.BoxGeometry(.62, .36, .14), dark), 0, .6, 1.0); g.add(panel);
-    g.add(cylZ(.08, .12, steel, -.15, .6, 1.1), cylZ(.08, .12, steel, .15, .6, 1.1));
+    const panel = rg(at(M(new THREE.BoxGeometry(.62, .36, .14), dark), 0, .6, 1.0), 'Connector panel (power, I/O, encoder)', [0, 0, .9], { ax: 'Base', d: .05, a: [0, 0, .08] }); g.add(panel);
+    g.add(rg(cylZ(.08, .12, steel, -.15, .6, 1.1), '', [0, 0, .9], { d: .05 }), rg(cylZ(.08, .12, steel, .15, .6, 1.1), '', [0, 0, .9], { d: .05 }));
     // A1: rotating turret with the A2 gearbox and motor, balancers and status beacon
-    const turret = new THREE.Group(); turret.position.y = 1.0; g.add(turret);
+    const turret = new THREE.Group(); turret.position.y = 1.0; g.add(turret); rg(turret, 'Turret casting (A1 housing)', [0, 1.9, 0], { ax: 'A1', d: .3, a: [-.75, .9, 0] });
+    unit(g, [0, .42, 0], 'y', .5, 1, 'A1', { off: { enc: 0, motor: 0, brake: .35, red: .8, brg: 1.25 }, d: .02 });
     turret.add(at(M(new THREE.CylinderGeometry(.92, .98, .3, 48), paint), 0, .15, 0));
     turret.add(at(M(new THREE.CylinderGeometry(.97, .97, .03, 48), dark), 0, .02, 0));
     turret.add(at(M(ext(rrect(1.55, 1.9, .36), 1.3, .06), paint), -.12, 1.1, 0));
     // A2 motor (+z) with cooling fins, gearbox bezel (-z) with bolt circle
-    turret.add(cylZ(.3, .55, dark, 0, 1.6, .92));
-    [.74, .86, .98, 1.1].forEach(z => turret.add(cylZ(.34, .035, steel, 0, 1.6, z)));
-    turret.add(cylZ(.17, .08, steel, 0, 1.6, 1.22));
-    turret.add(cylZ(.46, .12, steel, 0, 1.6, -.7), cylZ(.36, .14, cap, 0, 1.6, -.73), cylZ(.12, .18, steel, 0, 1.6, -.76));
-    boltsZ(turret, .41, 10, 0, 1.6, -.78);
+    turret.add(rg(cylZ(.3, .55, dark, 0, 1.6, .92), 'A2 servo motor (brushless)', [0, 0, 1.5], { ax: 'A2', d: .45, a: [.3, .15, 0] }));
+    [.74, .86, .98, 1.1].forEach(z => turret.add(rg(cylZ(.34, .035, steel, 0, 1.6, z), '', [0, 0, 1.5], { d: .45 })));
+    turret.add(rg(cylZ(.17, .08, steel, 0, 1.6, 1.22), '', [0, 0, 1.5], { d: .45 }));
+    const cv2 = new THREE.Group(); turret.add(cv2); cv2.add(cylZ(.46, .12, steel, 0, 1.6, -.7), cylZ(.36, .14, cap, 0, 1.6, -.73), cylZ(.12, .18, steel, 0, 1.6, -.76)); boltsZ(cv2, .41, 10, 0, 1.6, -.78); rg(cv2, 'A2 output cover (bolted)', [0, 0, -1.5], { ax: 'A2', d: .45, a: [0, 1.6, -.8] });
+    unit(turret, [0, 1.6, .55], '-z', .8, 1.1, 'A2', { parts: ['brake', 'red', 'brg'], d: .42 });
     // gas-spring balancers
-    [.5, -.5].forEach(z => { turret.add(at(M(new THREE.CylinderGeometry(.12, .12, 1.0, 24), dark), -1.0, 1.0, z)); turret.add(at(M(new THREE.CylinderGeometry(.06, .06, .7, 16), steel), -1.0, 1.75, z)); turret.add(at(M(new THREE.BoxGeometry(.22, .1, .3), dark), -.98, .52, z)); });
-    turret.add(at(M(new THREE.SphereGeometry(.1, 20, 12), led), -.55, 2.1, .4), cylY(.11, .11, .06, dark, -.55, 2.03, .4));
+    [.5, -.5].forEach((z, i) => { const o = [-1.3, 0, 0]; turret.add(rg(at(M(new THREE.CylinderGeometry(.12, .12, 1.0, 40), dark), -1.0, 1.0, z), i ? '' : 'Gas-spring counterbalance', o, { ax: 'A2', q: 2, d: .4, a: [.12, 0, 0] })); turret.add(rg(at(M(new THREE.CylinderGeometry(.06, .06, .7, 32), steel), -1.0, 1.75, z), '', o, { d: .4 })); turret.add(rg(at(M(new THREE.BoxGeometry(.22, .1, .3), dark), -.98, .52, z), '', o, { d: .4 })); });
+    turret.add(rg(at(M(new THREE.SphereGeometry(.1, 32, 20), led), -.55, 2.1, .4), 'Status beacon', [0, .9, 0], { ax: 'A1', d: .4 }), rg(cylY(.11, .11, .06, dark, -.55, 2.03, .4), '', [0, .9, 0], { d: .4 }));
     // A2: lower arm, tapered link with air lines and hubs
-    const shoulder = new THREE.Group(); shoulder.position.y = 1.6; turret.add(shoulder);
+    const shoulder = new THREE.Group(); shoulder.position.y = 1.6; turret.add(shoulder); rg(shoulder, 'Lower arm casting (A2 link)', [0, .9, 0], { ax: 'A2', d: .45, a: [-.3, 1.3, 0] });
     const lower = M(ext(linkShape(.55, .4, 2.1), .8, .05), paint); lower.rotation.z = Math.PI / 2; shoulder.add(lower);
-    [-.12, .12].forEach(x => { shoulder.add(cylY(.035, .035, 1.55, rubber, x, 1.05, .5)); [.5, 1.0, 1.5].forEach(y => shoulder.add(at(M(new THREE.BoxGeometry(.3, .07, .12), dark), 0, y, .49))); });
+    [-.12, .12].forEach((x, i) => { shoulder.add(rg(cylY(.035, .035, 1.55, rubber, x, 1.05, .5), i ? '' : 'Air / process hoses', [0, 0, .8], { ax: 'A2', q: 2, d: .5, a: [0, .6, .03] })); [.5, 1.0, 1.5].forEach(y => shoulder.add(rg(at(M(new THREE.BoxGeometry(.3, .07, .12), dark), 0, y, .49), '', [0, 0, .8], { d: .5 }))); });
+    shoulder.add(rg(cylY(.05, .05, 1.7, harnM, .0, 1.05, -.18), 'Motor power + encoder harness (A2 link)', [0, 0, -.9], { ax: 'A2', d: .5, hide: true, q: 2, a: [.05, .5, 0] }));
     shoulder.add(cylZ(.3, .06, steel, 0, 0, .44), cylZ(.3, .06, steel, 0, 0, -.44));
     // A3: elbow housing with bezels and bolt circles
-    const elbow = new THREE.Group(); elbow.position.y = 2.1; shoulder.add(elbow);
+    const elbow = new THREE.Group(); elbow.position.y = 2.1; shoulder.add(elbow); rg(elbow, 'Elbow housing (A3)', [0, 1.1, 0], { ax: 'A3', d: .55, a: [0, .5, .3] });
     elbow.add(cylZ(.52, 1.0, paint));
-    [1, -1].forEach(s => { elbow.add(cylZ(.4, .06, steel, 0, 0, s * .53), cylZ(.31, .1, cap, 0, 0, s * .57), cylZ(.1, .14, steel, 0, 0, s * .6)); boltsZ(elbow, .35, 8, 0, 0, s * .6, .024); });
+    [1, -1].forEach(s => { const cv = new THREE.Group(); elbow.add(cv); cv.add(cylZ(.4, .06, steel, 0, 0, s * .53), cylZ(.31, .1, cap, 0, 0, s * .57), cylZ(.1, .14, steel, 0, 0, s * .6)); boltsZ(cv, .35, 8, 0, 0, s * .6, .024); rg(cv, s > 0 ? 'A3 side covers (bolted)' : '', [0, 0, s * 1.3], { ax: 'A3', q: 2, d: .6, a: [0, 0, s * .62] }); });
+    unit(elbow, [0, 0, -.2], 'z', .62, .8, 'A3', { d: .58 });
     // A4: forearm rolls about its own axis; A5/A6 motors ride on top
-    const roll = new THREE.Group(); elbow.add(roll);
+    const roll = new THREE.Group(); elbow.add(roll); rg(roll, 'Forearm tube (A4 housing)', [1.7, 0, 0], { ax: 'A4', d: .65, a: [1.1, .38, 0] });
     const tube = new THREE.LatheGeometry([[0, 0], [.5, 0], [.58, .2], [.55, .6], [.46, 1.1], [.37, 1.6], [.32, 2.0], [0, 2.0]].map(p => new THREE.Vector2(p[0], p[1])), 48);
     tube.rotateZ(-Math.PI / 2); roll.add(at(M(tube, paint), .1, 0, 0));
-    roll.add(cylX(.17, .17, 1.2, dark, .95, .5, 0), cylX(.11, .11, .1, steel, 1.6, .5, 0), cylX(.2, .2, .06, steel, .33, .5, 0));
-    roll.add(cylX(.33, .33, .14, dark, 2.08, 0, 0), cylX(.36, .36, .04, steel, 1.99, 0, 0));
-    const hose = M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(1.55, .53, .06), new THREE.Vector3(1.85, .5, .24), new THREE.Vector3(2.1, .3, .36), new THREE.Vector3(2.22, .06, .34)]), 24, .04, 8), rubber); roll.add(hose);
+    roll.add(rg(cylX(.17, .17, 1.2, dark, .95, .5, 0), 'Wrist servo motors (A5, A6)', [0, 1.5, 0], { ax: 'A5', q: 2, d: .7, a: [0, .17, .17] }), rg(cylX(.11, .11, .1, steel, 1.6, .5, 0), '', [0, 1.5, 0], { d: .7 }), rg(cylX(.2, .2, .06, steel, .33, .5, 0), '', [0, 1.5, 0], { d: .7 }));
+    roll.add(rg(cylX(.33, .33, .14, dark, 2.08, 0, 0), '', [.9, 0, 0], { d: .7 }), rg(cylX(.36, .36, .04, steel, 1.99, 0, 0), '', [.9, 0, 0], { d: .7 }));
+    unit(roll, [.45, 0, 0], 'x', .8, .62, 'A4', { d: .66, off: { enc: -.8, motor: -.4, brake: .4, red: 1.0, brg: 1.6 } });
+    roll.add(rg(cylX(.045, .045, 1.5, harnM, 1.15, -.2, .0), 'Motor power + encoder harness (forearm)', [0, -.9, 0], { ax: 'A4', d: .68, hide: true, q: 2, a: [0, .05, 0] }));
+    const hose = M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(1.55, .53, .06), new THREE.Vector3(1.85, .5, .24), new THREE.Vector3(2.1, .3, .36), new THREE.Vector3(2.22, .06, .34)]), 24, .04, 8), rubber); roll.add(rg(hose, 'Wire-feed conduit', [0, 1.0, 1.0], { ax: 'Tool', d: .72, a: [1.9, .3, .36] }));
     // A5: wrist bend
-    const bend = new THREE.Group(); bend.position.x = 2.15; roll.add(bend);
+    const bend = new THREE.Group(); bend.position.x = 2.15; roll.add(bend); rg(bend, 'Wrist housing (A5)', [1.6, 0, 0], { ax: 'A5', d: .75, a: [.15, .35, .05] });
     bend.add(at(M(ext(rrect(.62, .76, .14), .5, .04), paint), .2, 0, 0));
     [1, -1].forEach(s => { bend.add(cylZ(.27, .05, steel, .2, 0, s * .3), cylZ(.2, .1, cap, .2, 0, s * .34)); });
     bend.add(cylX(.2, .29, .55, paint, .74, 0, 0));
+    unit(bend, [.2, 0, -.12], 'z', .3, .4, 'A5', { d: .74, off: { enc: -.75, motor: -.4, brake: .35, red: .75, brg: 1.15 } });
+    { const sh = rg(cylX(.07, .07, .7, steel, .72, 0, 0), 'A6 hollow wrist shaft', [1.0, 0, 0], { ax: 'A6', d: .8, hide: true, a: [0, .07, 0] }); bend.add(sh);
+      const bg = new THREE.Group(); bg.position.set(.95, 0, 0); const c1 = M(new THREE.ConeGeometry(.17, .16, 24), brass); c1.rotation.z = -Math.PI / 2; c1.position.x = -.09; const c2 = M(new THREE.ConeGeometry(.17, .16, 24), brass); c2.rotation.z = Math.PI / 2; c2.position.x = .09; bg.add(c1, c2); bend.add(rg(bg, 'A6 bevel gear pair', [1.4, 0, 0], { ax: 'A6', d: .82, hide: true, q: 2, a: [0, .17, 0] })); }
     // A6: flange roll with bolt circle, welding torch (mount, insulator, brass gooseneck, nozzle, arc glow)
-    const flange = new THREE.Group(); flange.position.x = 1.06; bend.add(flange);
+    const flange = new THREE.Group(); flange.position.x = 1.06; bend.add(flange); rg(flange, 'A6 output flange', [2.3, 0, 0], { ax: 'A6', d: .85, a: [0, .23, 0] });
+    { const rb = M(ringGeo(.28, .2, .1), cap); rb.rotation.z = Math.PI / 2; flange.add(rg(rb, 'A6 output bearing (cross-roller)', [.9, 0, 0], { ax: 'A6', d: .84, hide: true, a: [0, .28, 0] })); }
     flange.add(cylX(.23, .23, .07, steel), cylX(.2, .2, .1, dark, -.08));
     boltsX(flange, .17, 8, .045);
-    flange.add(at(M(new THREE.BoxGeometry(.2, .34, .26), dark), .17, 0, 0));
-    flange.add(cylX(.11, .11, .22, rubber, .38, 0, 0));
+    flange.add(rg(at(M(new THREE.BoxGeometry(.2, .34, .26), dark), .17, 0, 0), 'Torch mount (collision shock sensor)', [.65, 0, 0], { ax: 'Tool', d: .88, a: [0, .17, 0] }));
+    flange.add(rg(cylX(.11, .11, .22, rubber, .38, 0, 0), 'Torch insulator', [1.2, 0, 0], { ax: 'Tool', d: .9, a: [0, .11, 0] }));
     const neck = new THREE.CatmullRomCurve3([new THREE.Vector3(.45, 0, 0), new THREE.Vector3(.7, -.02, 0), new THREE.Vector3(.95, -.1, 0), new THREE.Vector3(1.1, -.3, 0), new THREE.Vector3(1.14, -.56, 0)]);
-    flange.add(M(new THREE.TubeGeometry(neck, 32, .055, 12), brass));
-    const nozzle = new THREE.Group(); nozzle.position.set(1.14, -.56, 0); nozzle.rotation.z = Math.PI + .12; flange.add(nozzle);
-    nozzle.add(at(M(new THREE.CylinderGeometry(.075, .105, .3, 24), steel), 0, .1, 0), at(M(new THREE.CylinderGeometry(.03, .03, .14, 12), brass), 0, .3, 0));
-    const spark = at(M(new THREE.SphereGeometry(.055, 16, 12), arc), 0, .4, 0); nozzle.add(spark);
+    flange.add(rg(M(new THREE.TubeGeometry(neck, 32, .055, 12), brass), 'Torch gooseneck (water/air cooled)', [1.8, .35, 0], { ax: 'Tool', d: .92, a: [.7, -.02, 0] }));
+    const nozzle = new THREE.Group(); nozzle.position.set(1.14, -.56, 0); nozzle.rotation.z = Math.PI + .12; flange.add(nozzle); rg(nozzle, '', [1.8, .35, 0], { d: .92 });
+    nozzle.add(rg(at(M(new THREE.CylinderGeometry(.075, .105, .3, 40), steel), 0, .1, 0), 'Gas nozzle', [0, .7, 0], { ax: 'Tool', d: .94, a: [.09, 0, 0] }), rg(at(M(new THREE.CylinderGeometry(.03, .03, .14, 24), brass), 0, .3, 0), 'Contact tip', [0, 1.3, 0], { ax: 'Tool', d: .96, a: [.03, 0, 0] }));
+    nozzle.add(rg(at(M(new THREE.CylinderGeometry(.045, .045, .1, 28), steel), 0, .1, 0), 'Gas diffuser', [0, .25, 0], { ax: 'Tool', d: .93, hide: true, a: [.045, 0, 0] }));
+    const spark = at(M(new THREE.SphereGeometry(.055, 28, 18), arc), 0, .4, 0); nozzle.add(spark);
     const ruler = at(M(new THREE.BoxGeometry(9.2, .01, .01), dark), 0, .05, 0); ruler.visible = false; g.add(ruler);   // invisible ruler keeps the base swing centred when fitted
-    g.userData.rig = { turret, shoulder, elbow, roll, bend, flange, spark, arc, led };
+    g.userData.rig = { turret, shoulder, elbow, roll, bend, flange, spark, arc, led }; g.userData.xr = XR; g.userData.paint = paint;
     g.userData.fit = 8.2;
     g.userData.tick = t => {
       turret.rotation.y = opts && opts.swing != null ? Math.sin(t * .5) * opts.swing : t * .45;
@@ -867,7 +926,7 @@ function buildPlaceholder(type, opts) {
     const mt = (c, m = .3, r = .55) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r });
     const YEL = mt(0xe3a21a, .25, .5), WHT = mt(0xdde2e6, .2, .45), WALL = mt(0x5b646f, .35, .6), BLU = mt(0x1d4fd0, .35, .45), STL = mt(0x9ca5af, .85, .35), BLK = mt(0x14181d, .4, .6), RED = mt(0xc0262d, .25, .5), FLR = mt(0x18212d, .2, .85), GRYC = mt(0x8a929b, .3, .55), BEAD = mt(0xe6ebf0, .9, .25);
     const B = (w, h, d, m, x = 0, y = 0, z = 0) => at(M(new THREE.BoxGeometry(w, h, d), m), x, y, z);
-    const C = (r, h, m, x = 0, y = 0, z = 0, ax = 'y') => { const c = M(new THREE.CylinderGeometry(r, r, h, 28), m); if (ax === 'x') c.rotation.z = Math.PI / 2; if (ax === 'z') c.rotation.x = Math.PI / 2; return at(c, x, y, z); };
+    const C = (r, h, m, x = 0, y = 0, z = 0, ax = 'y') => { const c = M(new THREE.CylinderGeometry(r, r, h, 48), m); if (ax === 'x') c.rotation.z = Math.PI / 2; if (ax === 'z') c.rotation.x = Math.PI / 2; return at(c, x, y, z); };
     const clamp01 = v => Math.min(1, Math.max(0, v)), ease = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
     const ZR = -1.9, ZO = 1.9, ZROBOT = -5.2, BACK = -6.9;
     // floor, boundary line, back wall with guard skirt
@@ -907,7 +966,7 @@ function buildPlaceholder(type, opts) {
     const op = new THREE.Group(); g.add(op);
     const legs = [-.14, .14].map(x => { const l = new THREE.Group(); l.position.set(x, .9, 0); l.add(B(.2, .9, .22, mt(0x27303b, .1, .8), 0, -.45, 0)); op.add(l); return l; });
     op.add(B(.55, .8, .32, mt(0xf97316, .05, .7), 0, 1.3, 0), B(.57, .1, .34, mt(0xe5e7eb, .1, .6), 0, 1.25, 0));
-    op.add(at(M(new THREE.SphereGeometry(.18, 16, 12), mt(0xc9a98a, 0, .8)), 0, 1.92, 0), at(M(new THREE.SphereGeometry(.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mt(0xf5d90a, .1, .5)), 0, 1.97, 0));
+    op.add(at(M(new THREE.SphereGeometry(.18, 32, 20), mt(0xc9a98a, 0, .8)), 0, 1.92, 0), at(M(new THREE.SphereGeometry(.2, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), mt(0xf5d90a, .1, .5)), 0, 1.97, 0));
     op.add(B(.12, .55, .12, mt(0xf97316, .05, .7), -.38, 1.2, -.2), B(.12, .55, .12, mt(0xf97316, .05, .7), .38, 1.2, -.2));
     const carryF = B(1.7, .17, .27, STL, 0, 1.08, -.55), carryB = B(1.7, .17, .27, STL, 0, 1.08, -.55); op.add(carryF, carryB);
     // fencing (mesh panels, yellow posts) with an entry gap at the front
@@ -1037,7 +1096,7 @@ function buildPlaceholder(type, opts) {
     g.userData.tick = t => bars.forEach(([b, h], i) => { const s = h * (.75 + .25 * Math.sin(t * 1.2 + i)); b.scale.y = s; b.position.y = s / 2 + .1; });
   } else if (type === 'tank') {
     const v = cyl(.9, 3, GRY); v.rotation.z = Math.PI / 2; g.add(at(v, 0, 1.3, 0));
-    [-1.5, 1.5].forEach(x => { const h = new THREE.Mesh(new THREE.SphereGeometry(.9, 28, 14), mat(GRY)); h.scale.x = .45; g.add(at(h, x, 1.3, 0)); });
+    [-1.5, 1.5].forEach(x => { const h = new THREE.Mesh(new THREE.SphereGeometry(.9, 48, 24), mat(GRY)); h.scale.x = .45; g.add(at(h, x, 1.3, 0)); });
     [-.9, .9].forEach(x => g.add(at(box(.3, .9, 1.4, DK), x, .45, 0)));
     [-.6, .6].forEach(x => g.add(at(cyl(.14, .5, BLUE), x, 2.4, 0)));
   } else if (type === 'pipe') {
@@ -1073,14 +1132,14 @@ function buildPlaceholder(type, opts) {
     const head = (x, z, set, am) => {
       g.add(at(cyl(.04,1.1,0x94a3b8),x,.55,z)); g.add(at(box(.28,1.06,.28,DK),x,1.18,z));
       const ox = -Math.sign(x) * .15, oz = -Math.sign(z) * .15;
-      set.forEach((m, i) => { const y = 1.52 - i * .24; g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.09,16,12), m), x + ox, y, z)); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.09,16,12), m), x, y, z + oz)); });
+      set.forEach((m, i) => { const y = 1.52 - i * .24; g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.09,32,20), m), x + ox, y, z)); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.09,32,20), m), x, y, z + oz)); });
       const a1 = at(new THREE.Mesh(aGeo, am), x, .8, z + oz * 1.1); g.add(a1);
       const a2 = at(new THREE.Mesh(aGeo, am), x + ox * 1.1, .8, z); a2.rotation.y = Math.PI / 2; g.add(a2);
     };
     head(.95,.95,L.ns,arr.ns); head(-.95,-.95,L.ns,arr.ns); head(.95,-.95,L.ew,arr.ew); head(-.95,.95,L.ew,arr.ew);
     [[.95,.95],[-.95,-.95],[.95,-.95],[-.95,.95]].forEach(([x, z]) => {
-      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.055,12,10), pedL.ns), x, .55, z - Math.sign(z) * .09));
-      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.055,12,10), pedL.ew), x - Math.sign(x) * .09, .45, z)); });
+      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.055,24,16), pedL.ns), x, .55, z - Math.sign(z) * .09));
+      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.055,24,16), pedL.ew), x - Math.sign(x) * .09, .45, z)); });
     // Vehicles: one through car and one left-turning car per approach
     const R = .6, XS = -.27, Z0 = .1, ZT = .33, X0 = -3.1, STOP = 1.65;
     const sLen = XS - X0, aLen = R * Math.PI / 2, LEFT_LEN = sLen + aLen + 3, THRU_LEN = 6.2;
@@ -1093,7 +1152,7 @@ function buildPlaceholder(type, opts) {
       cars.push({ m, phi, axis, left, s: (i * 1.3 + j * .7) % 1.6, v: 1.05 }); }));
     // Pedestrians: walk along the crosswalk parallel to the green through traffic
     const peds = [[1.05,0,'ns',0],[-1.05,0,'ns',1],[0,1.05,'ew',0],[0,-1.05,'ew',1]].map(([cx, cz, axis, par], i) => {
-      const p = new THREE.Group(); p.add(at(cyl(.045,.2,[ORG,BLUE,ORG,BLUE][i]),0,.14,0)); p.add(at(new THREE.Mesh(new THREE.SphereGeometry(.05,12,10), mat(0xfde68a,.1,.6)),0,.3,0)); g.add(p);
+      const p = new THREE.Group(); p.add(at(cyl(.045,.2,[ORG,BLUE,ORG,BLUE][i]),0,.14,0)); p.add(at(new THREE.Mesh(new THREE.SphereGeometry(.05,24,16), mat(0xfde68a,.1,.6)),0,.3,0)); g.add(p);
       return { p, cx, cz, axis, par }; });
     let last = 0;
     g.userData.tick = t => {
@@ -1143,7 +1202,7 @@ const fitInto = (holder, o, size = 4.5) => { const b = new THREE.Box3().setFromO
 
 /* ---------- Fixed background stage: reacts to scroll + mouse ---------- */
 (() => {
-  const el = $('#stage'), renderer = newRenderer(1.25, false); if (!renderer) return; el.appendChild(renderer.domElement);
+  const el = $('#stage'), renderer = newRenderer(1.25, true); if (!renderer) { const xb = $('#exbtn'); if (xb) xb.hidden = true; return; } el.appendChild(renderer.domElement);
   let lostEnv = false; renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lostEnv = true; });
   renderer.domElement.addEventListener('webglcontextrestored', () => { if (lostEnv) { lostEnv = false; try { addEnv(renderer, scene); } catch (err) {} } });
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .1, 200);
@@ -1152,35 +1211,175 @@ const fitInto = (holder, o, size = 4.5) => { const b = new THREE.Box3().setFromO
   scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 1.2)); const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(5, 8, 5); scene.add(sun);
   let grid = null; const setGrid = () => { if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); } const red = root.dataset.theme === 'red';
     const lt = effTheme() === 'light'; grid = new THREE.GridHelper(40, 80, red ? 0x7a808a : lt ? 0x5f9a72 : 0x3b6a88, red ? 0x9097a1 : lt ? 0x8dbb9b : 0x5b7b93); grid.material.transparent = true; grid.material.opacity = red ? .3 : .35; scene.add(grid); }; setGrid();
-  const holder = new THREE.Group(); scene.add(holder); fitInto(holder, buildPlaceholder('robot'), 6.5);
+  const holder = new THREE.Group(); scene.add(holder); fitInto(holder, buildPlaceholder('robot', { explode: true }), 6.5);
   const pts = new Float32Array(300 * 3); for (let i = 0; i < pts.length; i++) pts[i] = (Math.random() - .5) * 30;
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pts, 3));
   const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x2f6bff, size: .05, transparent: true, opacity: .6 })); scene.add(dust);
   let mx = 0, my = 0, sp = 0;
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
   const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-    if (w > 900) cam.setViewOffset(w, h, -w * .27, 0, w, h); else cam.clearViewOffset(); };
+    lastVO = ''; };
+  let lastVO = '';
   addEventListener('resize', resize); resize();
   const clock = new THREE.Clock();
-  const modalEl = document.getElementById('modal');
+  const modalEl = document.getElementById('modal'); let exOn = false;   // exploded-view mode (declared first: the hover-particle effect stands down while it is on)
+
+  /* Hover-to-particles: the robot dissolves into surface-sampled particles while the pointer is on it and reforms when it leaves.
+     The pose is frozen while dispersed (animation time is offset, so it resumes seamlessly). Particles are moved entirely in the vertex shader. */
+  const fx = (() => {
+    const N = innerWidth > 900 ? 9000 : 5000, robotRoot = holder.children[0];
+    const dbg = (...a) => { try { if (window.__fxdbg) window.__fxdbg(a.join(' ')); } catch (e) {} };
+    let target = 0, prog = 0, frozenAt = null, tOff = 0, sampled = false, meshList = null, tapTimer = 0;
+    const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), box = new THREE.Box3(), loose = new THREE.Box3(), ctr = new THREE.Vector3(), bufSz = new THREE.Vector2();
+    const geo = new THREE.BufferGeometry(), aPos = new Float32Array(N * 3), aR = new Float32Array(N * 4), aCol = new Float32Array(N * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(aPos, 3)); geo.setAttribute('aR', new THREE.BufferAttribute(aR, 4)); geo.setAttribute('aCol', new THREE.BufferAttribute(aCol, 3));
+    const mat = new THREE.ShaderMaterial({ transparent: false, depthWrite: true,
+      uniforms: { uP: { value: 0 }, uTime: { value: 0 }, uSize: { value: .017 }, uR: { value: 3 }, uK: { value: 600 }, uC: { value: new THREE.Vector3() } },
+      vertexShader: `uniform float uP,uTime,uSize,uK,uR; uniform vec3 uC; attribute vec4 aR; attribute vec3 aCol; varying vec3 vC;
+        void main(){ float l=clamp((uP-aR.x*.4)/.6,0.,1.), e=l*l*(3.-2.*l);
+          vec3 d=normalize(position-uC+(aR.yzw-.5)*1.4); vec3 p=position+d*(.5+1.7*aR.w*aR.w+.5*aR.x)*e;
+          float an=e*(aR.y-.5)*1.6, cs=cos(an), sn=sin(an); vec3 r=p-uC; p=uC+vec3(r.x*cs-r.z*sn,r.y,r.x*sn+r.z*cs);
+          p.y+=sin(uTime*.9+aR.z*6.2832)*.12*e; p.x+=cos(uTime*.7+aR.y*6.2832)*.1*e;
+          vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
+          float core=1.-smoothstep(0.,uR,length(position-uC)); gl_PointSize=uSize*uK*(1.+1.1*core)*(1.+e*.5*aR.z)/(-mv.z); vC=mix(aCol,vec3(.45,.65,1.),e*.12*aR.z); }`,
+      fragmentShader: `varying vec3 vC; void main(){ vec2 q=gl_PointCoord-.5; if(dot(q,q)>.25) discard; gl_FragColor=vec4(vC,1.);
+        #include <colorspace_fragment>
+        }` });
+    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.visible = false; holder.add(pts);
+    const collect = () => { meshList = []; robotRoot.traverse(o => { if (o.isMesh && o.geometry.attributes.position && !(o.material && (o.material.transparent || o.material.opacity < .99))) meshList.push(o); }); };
+    // Area-weighted random points on every visible opaque mesh, in the holder's local space, coloured by material.
+    const sample = () => {
+      if (!meshList) collect(); holder.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(holder.matrixWorld).invert(), m = new THREE.Matrix4(), v = new THREE.Vector3();
+      let T = 0; const use = meshList.filter(o => { let a = o, ok = true; while (a && a !== holder) { if (!a.visible) { ok = false; break; } a = a.parent; } return ok; });
+      use.forEach(o => { const g = o.geometry; T += g.index ? g.index.count / 3 : g.attributes.position.count / 3; });
+      const tri = new Float32Array(T * 9), cum = new Float32Array(T), tc = new Float32Array(T * 3); let k = 0, tot = 0;
+      use.forEach(o => { const g = o.geometry, ps = g.attributes.position, ix = g.index, n = ix ? ix.count / 3 : ps.count / 3, mt = Array.isArray(o.material) ? o.material[0] : o.material, c = mt && mt.color ? mt.color : { r: .6, g: .6, b: .6 };
+        m.multiplyMatrices(inv, o.matrixWorld);
+        for (let i = 0; i < n; i++, k++) { for (let j = 0; j < 3; j++) { v.fromBufferAttribute(ps, ix ? ix.getX(i * 3 + j) : i * 3 + j).applyMatrix4(m); tri[k * 9 + j * 3] = v.x; tri[k * 9 + j * 3 + 1] = v.y; tri[k * 9 + j * 3 + 2] = v.z; }
+          const b = k * 9, ux = tri[b + 3] - tri[b], uy = tri[b + 4] - tri[b + 1], uz = tri[b + 5] - tri[b + 2], wx = tri[b + 6] - tri[b], wy = tri[b + 7] - tri[b + 1], wz = tri[b + 8] - tri[b + 2];
+          tot += .5 * Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx); cum[k] = tot; tc[k * 3] = c.r; tc[k * 3 + 1] = c.g; tc[k * 3 + 2] = c.b; } });
+      box.makeEmpty();
+      for (let i = 0; i < N; i++) {
+        const r = Math.random() * tot; let lo = 0, hi = T - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < r) lo = mid + 1; else hi = mid; }
+        const b = lo * 9, s1 = Math.sqrt(Math.random()), u = 1 - s1, w = s1 * Math.random(), q = 1 - u - w;
+        const x = tri[b] * u + tri[b + 3] * w + tri[b + 6] * q, y = tri[b + 1] * u + tri[b + 4] * w + tri[b + 7] * q, z = tri[b + 2] * u + tri[b + 5] * w + tri[b + 8] * q;
+        aPos[i * 3] = x; aPos[i * 3 + 1] = y; aPos[i * 3 + 2] = z; box.expandByPoint(v.set(x, y, z));
+        const f = 1.0; aCol[i * 3] = Math.max(.07, tc[lo * 3] * f); aCol[i * 3 + 1] = Math.max(.07, tc[lo * 3 + 1] * f); aCol[i * 3 + 2] = Math.max(.07, tc[lo * 3 + 2] * f);
+        aR[i * 4] = Math.random(); aR[i * 4 + 1] = Math.random(); aR[i * 4 + 2] = Math.random(); aR[i * 4 + 3] = Math.random(); }
+      box.getCenter(ctr); mat.uniforms.uC.value.copy(ctr); mat.uniforms.uR.value = Math.max(1, box.getSize(v).length() * .35);
+      geo.attributes.position.needsUpdate = geo.attributes.aR.needsUpdate = geo.attributes.aCol.needsUpdate = true; sampled = true; };
+    // Pointer test: precise (mesh raycast) to start, forgiving (padded bounding box) to stay dispersed while the cursor is around the robot.
+    const blocked = el => !!(el && el.closest && el.closest('a,button,input,textarea,select,summary,#modal,nav'));
+    const hit = (x, y, precise) => { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); rc.setFromCamera(ndc, cam);
+      if (precise) { if (!meshList) collect(); box.setFromObject(robotRoot); if (!rc.ray.intersectsBox(box)) return false; return rc.intersectObjects(meshList, false).length > 0; }
+      loose.copy(box).expandByScalar(1.2); return rc.ray.intersectsBox(loose); };
+    const away = () => exOn || scrollY > innerHeight * .6 || !!document.getElementById('intro') || modalEl.classList.contains('open');
+    let pend = 0, px = 0, py = 0, pel = null;
+    const check = () => { pend = 0; if (away()) { target = 0; return; }
+      if (!target) { if (!blocked(pel) && hit(px, py, true)) target = 1; } else if (!hit(px, py, false)) target = 0; };
+    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY; pel = e.target; if (!pend) pend = setTimeout(check, 45); }, { passive: true });
+    document.addEventListener('mouseleave', () => { target = 0; }); addEventListener('blur', () => { target = 0; });
+    // Touch has no hover: tap the robot to scatter it, tap anywhere else (or wait) to reform. Pointer events (not click) so Safari reports the input type.
+    let dn = null;
+    addEventListener('pointerdown', e => { dbg('down', e.pointerType, Math.round(e.clientX) + ',' + Math.round(e.clientY), e.target && e.target.tagName, e.target && e.target.id); dn = e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target } : null; }, { passive: true });
+    addEventListener('pointerup', e => { dbg('up', e.pointerType, 'dn=' + !!dn); if (!dn || e.pointerType === 'mouse') return; const d = dn; dn = null;
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) { dbg('tap rejected: moved/long'); return; } clearTimeout(tapTimer);
+      if (target) { target = 0; return; } if (away() || blocked(d.el)) { dbg('tap blocked away=' + away() + ' blocked=' + blocked(d.el)); return; } px = e.clientX; py = e.clientY;
+      const ok = hit(px, py, true); dbg('tap hit=' + ok); if (ok) { target = 1; tapTimer = setTimeout(() => { target = 0; }, 3500); } }, { passive: true });
+    return {
+      time(tr) { if (target || prog > 0) { if (frozenAt == null) frozenAt = tr; return frozenAt - tOff; } if (frozenAt != null) { tOff += tr - frozenAt; frozenAt = null; } return tr - tOff; },
+      step(dt, tr) {
+        if (target && away()) target = 0;
+        if (target && !sampled) { try { sample(); } catch (err) { dbg('sample ERR ' + err.message); target = 0; sampled = false; return; } dbg('sampled'); }
+        const d = target - prog; if (d) prog += Math.sign(d) * Math.min(Math.abs(d), dt / 1000 / (target ? 1.3 : 1.6));
+        if (!target && prog === 0) sampled = false;
+        const u = mat.uniforms; u.uP.value = prog; u.uTime.value = tr; renderer.getDrawingBufferSize(bufSz); u.uK.value = bufSz.y / (2 * Math.tan(cam.fov * Math.PI / 360));
+        robotRoot.visible = prog < .04; pts.visible = prog > 0; },
+      get active() { return target || prog > 0; } }; })();
+
+  /* ---------- Exploded view: slide each link and drive-train part out along its joint axis, ghost the castings, number every part (balloons + parts list) ---------- */
+  const xv = (() => {
+    const rbt = holder.children[0].children[0], XR = rbt.userData.xr || [], rig = rbt.userData.rig, paintM = rbt.userData.paint;
+    XR.forEach(i => { if (i.hide) i.o.visible = false; });
+    const cl = v => Math.min(1, Math.max(0, v)), ease = v => v * v * (3 - 2 * v);
+    let ex = 0, pw = 0, yawD = 0, yawA = 0, lastTouch = 0, hi = -1, dr = null, closing = false;
+    const AX = [['Base', 'Base'], ['A1', 'Axis 1 · base rotation'], ['A2', 'Axis 2 · lower arm'], ['A3', 'Axis 3 · elbow'], ['A4', 'Axis 4 · forearm roll'], ['A5', 'Axis 5 · wrist bend'], ['A6', 'Axis 6 · flange roll'], ['Tool', 'Welding torch + feed']];
+    const named = XR.map((it, i) => ({ it, i })).filter(x => x.it.name).sort((a, b) => AX.findIndex(z => z[0] === a.it.ax) - AX.findIndex(z => z[0] === b.it.ax) || a.i - b.i);
+    named.forEach((x, n) => x.n = n + 1);
+    const ov = document.createElement('div'); ov.id = 'xv'; ov.hidden = true;
+    ov.innerHTML = `<svg id="xvl" aria-hidden="true"></svg><div id="xvb"></div>
+      <aside id="xvp" role="dialog" aria-label="Exploded view parts list"><div class="xvh"><div><div class="kick">Exploded view</div><h3>6-axis MIG welding robot</h3></div><button type="button" class="btn pri" id="xvx">Assemble</button></div>
+      <p class="xvn">Representative drive-train layout of a typical servo-driven 6-axis arm, drawn for illustration (not a specific manufacturer's design). Drag to rotate. Select a part to highlight it.</p>
+      <div class="xvlist">${AX.map(([k, lab]) => { const rows = named.filter(x => x.it.ax === k); return rows.length ? `<div class="xvg">${lab}</div>` + rows.map(x => `<button type="button" class="xr" data-i="${x.i}"><b>${x.n}</b><span>${esc(x.it.name)}</span>${x.it.q > 1 ? `<em>×${x.it.q}</em>` : ''}</button>`).join('') : ''; }).join('')}</div></aside>`;
+    document.body.appendChild(ov);
+    const svg = ov.querySelector('#xvl'), bw = ov.querySelector('#xvb'), NS = 'http://www.w3.org/2000/svg', B = {};
+    named.forEach(x => { const l = document.createElementNS(NS, 'line'), d = document.createElementNS(NS, 'circle'); d.setAttribute('r', 2.6); svg.append(l, d);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'xb'; b.tabIndex = -1; b.dataset.i = x.i; b.textContent = x.n; b.setAttribute('aria-label', x.it.name); bw.appendChild(b); B[x.i] = { l, d, b, x: 0, y: 0, init: false }; });
+    // highlight a part by swapping its meshes to an accent material (children that are separate parts keep their own look)
+    const HLM = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x2f6bff, emissiveIntensity: .9, metalness: .2, roughness: .4 }); let hl = [];
+    const setHi = i => { if (i === hi) return; hl.forEach(([m, om]) => { m.material = om; }); hl = []; hi = i;
+      ov.querySelectorAll('.xr.on,.xb.on').forEach(e => e.classList.remove('on')); if (i < 0) return;
+      ov.querySelectorAll(`[data-i="${i}"]`).forEach(e => e.classList.add('on'));
+      const root = XR[i].o; (function walk(o) { if (o.isMesh) { hl.push([o, o.material]); o.material = HLM; } o.children.forEach(c => { if (c.userData.xi == null || c.userData.xi === i) walk(c); }); })(root); };
+    ov.addEventListener('pointerover', e => { const t = e.target.closest('[data-i]'); setHi(t ? +t.dataset.i : -1); });
+    ov.addEventListener('focusin', e => { const t = e.target.closest('[data-i]'); setHi(t ? +t.dataset.i : -1); });
+    ov.addEventListener('pointerleave', () => setHi(-1));
+    // drag to rotate
+    ov.addEventListener('pointerdown', e => { if (e.target.closest('#xvp,.xb')) return; dr = e.clientX; lastTouch = performance.now(); try { ov.setPointerCapture(e.pointerId); } catch (er) {} });
+    ov.addEventListener('pointermove', e => { if (dr != null) { yawD += (e.clientX - dr) * .008; dr = e.clientX; lastTouch = performance.now(); } });
+    const endDrag = () => { dr = null; }; ov.addEventListener('pointerup', endDrag); ov.addEventListener('pointercancel', endDrag);
+    const btn = document.getElementById('exbtn');
+    const open = () => { if (exOn) return; closing = false; exOn = true; yawA = .9; yawD = 0; lastTouch = performance.now(); ov.hidden = false; ov.classList.remove('out'); root.classList.add('xvon'); btn && btn.setAttribute('aria-expanded', 'true'); setTimeout(() => { const x = ov.querySelector('#xvx'); x && x.focus({ preventScroll: true }); }, 60); };
+    const close = (focus = true) => { if (!exOn) return; exOn = false; closing = true; ov.classList.add('out'); setHi(-1); root.classList.remove('xvon'); btn && btn.setAttribute('aria-expanded', 'false'); if (focus === true && btn) btn.focus({ preventScroll: true }); };
+    btn && btn.addEventListener('click', open); ov.querySelector('#xvx').addEventListener('click', () => close());
+    // Tapping a section tab (top nav or the side dock) closes the exploded view and lets the link scroll to its section: the scroll lock is released first, so the jump works.
+    document.addEventListener('click', e => { if (!exOn) return; const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.closest('nav,#dock')) close(false); }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && exOn) close(); });
+    const v = new THREE.Vector3(), P = [];
+    return {
+      get k() { return ease(ex); }, get yaw() { return (yawA + yawD) * ease(ex); },
+      step(dt) {
+        const tg = exOn ? 1 : 0, d = tg - ex; if (d) ex += Math.sign(d) * Math.min(Math.abs(d), dt / 1900);
+        pw += ((exOn ? 1 : 0) - pw) * (1 - Math.pow(.0005, dt / 1000)); if (!exOn && pw < .002) pw = 0;
+        if (pw > 0) { const r = rig.turret.rotation.y; rig.turret.rotation.y = Math.atan2(Math.sin(r), Math.cos(r)) * (1 - pw); ['shoulder', 'elbow', 'bend'].forEach(k => { rig[k].rotation.z *= 1 - pw; }); rig.roll.rotation.x *= 1 - pw; rig.flange.rotation.x *= 1 - pw; }
+        for (const it of XR) { const u = ease(cl((ex - it.d * .55) / (1 - it.d * .55))); it.o.position.set(it.p0.x + it.off.x * u, it.p0.y + it.off.y * u, it.p0.z + it.off.z * u); if (it.hide) it.o.visible = u > .003; }
+        const gh = ease(cl(ex * 4)); paintM.opacity = 1 - .74 * gh; paintM.clearcoat = 1 - .85 * gh; paintM.depthWrite = gh < .02; rig.spark.visible = ex < .02;
+        if (exOn && dr == null && performance.now() - lastTouch > 1800) yawA += dt * .00018;
+        if (closing && ex === 0 && !exOn) { ov.hidden = true; closing = false; setHi(-1); } },
+      place(cam) {   // after render: project each part's anchor, push balloons off the model, keep them apart
+        if (ov.hidden) return; const w = innerWidth, h = innerHeight, vis = cl((ex - .45) * 3); ov.style.setProperty('--xo', vis.toFixed(2)); let cx = 0, cy = 0, n = 0;
+        for (const x of named) { const it = x.it; v.copy(it.a).applyMatrix4(it.o.matrixWorld).project(cam); const b = B[x.i]; b.ax = (v.x * .5 + .5) * w; b.ay = (-v.y * .5 + .5) * h; cx += b.ax; cy += b.ay; n++; }
+        if (!n) return; cx /= n; cy /= n; const act = named.map(x => B[x.i]);
+        act.forEach(b => { let dx = b.ax - cx, dy = b.ay - cy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const tx = b.ax + dx * 40, ty = b.ay + dy * 40; if (!b.init) { b.x = tx; b.y = ty; b.init = true; } b.x += (tx - b.x) * .3; b.y += (ty - b.y) * .3; });
+        for (let it = 0; it < 3; it++) for (let i = 0; i < act.length; i++) for (let j = i + 1; j < act.length; j++) { const A = act[i], C = act[j]; let dx = C.x - A.x, dy = C.y - A.y; const dd = Math.hypot(dx, dy); if (dd < 25) { const push = (25 - dd) / 2 + .01; dx = dd ? dx / dd : 1; dy = dd ? dy / dd : 0; A.x -= dx * push; A.y -= dy * push; C.x += dx * push; C.y += dy * push; } }
+        act.forEach(b => { b.x = Math.min(w - 16, Math.max(16, b.x)); b.y = Math.min(h - 16, Math.max(70, b.y)); b.b.style.transform = `translate(${b.x - 11}px,${b.y - 11}px)`; b.l.setAttribute('x1', b.ax); b.l.setAttribute('y1', b.ay); b.l.setAttribute('x2', b.x); b.l.setAttribute('y2', b.y); b.d.setAttribute('cx', b.ax); b.d.setAttribute('cy', b.ay); }); },
+      get active() { return ex > 0 || exOn; } }; })();
   // Perf: this canvas is a full-viewport background, so it must never compete with page scroll. It renders at most 30 fps, and a governor steps resolution/frame rate down if the page still can't hold ~50 fps.
   const LV = [{ gap: 32, pr: Math.min(devicePixelRatio, 1.25) }, { gap: 32, pr: 1 }, { gap: 45, pr: .8 }, { gap: 66, pr: .6 }];
+  // Sharp mode: full device resolution (capped at 2x) whenever the hero is on screen or the exploded view is open; cheaper levels while scrolled away. Switched only while scrolling is idle; a device that can't hold the frame rate falls back permanently.
+  const HQ = Math.min(Math.max(devicePixelRatio, 1.5), 2); let hqOn = false, hqBan = false;
   let lv = 0, lastR = 0, lastF = 0, wAcc = 0, wN = 0, born = performance.now(), maxS = 1, lastOp = '';
   const calcMax = () => { maxS = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
   calcMax(); addEventListener('resize', calcMax); if ('ResizeObserver' in window) new ResizeObserver(calcMax).observe(document.body);
-  const setLv = n => { lv = n; renderer.setPixelRatio(LV[n].pr); resize(); };
+  const setLv = n => { lv = n; hqOn = false; renderer.setPixelRatio(LV[n].pr); resize(); };
   setLv(0);
   (function loop(now) { requestAnimationFrame(loop);
     if (document.hidden || modalEl.classList.contains('open') || document.getElementById('intro')) { lastF = now; wAcc = wN = 0; return; }
     const fd = now - lastF; lastF = now;
-    if (now - born > 2500 && lv < LV.length - 1 && fd < 1000) { wAcc += fd; if (++wN >= 45) { if (wAcc / wN > 24) setLv(lv + 1); wAcc = wN = 0; } }
+    if (now - born > 2500 && lv < LV.length - 1 && fd < 1000) { wAcc += fd; if (++wN >= 45) { if (wAcc / wN > 24) { if (hqOn) { hqBan = true; hqOn = false; renderer.setPixelRatio(LV[lv].pr); resize(); } else setLv(lv + 1); } wAcc = wN = 0; } }
     if (now - lastR < LV[lv].gap) return;
     const dt = Math.min(100, now - lastR); lastR = now;
     const p = scrollY / maxS; sp += (p - sp) * (1 - Math.pow(.94, dt / 16.7));
-    const t = clock.getElapsedTime(); if (holder.userData.tick && !reduce) holder.userData.tick(t);
-    const a = .7 + sp * Math.PI * 4 + mx * .9, rad = (innerWidth > 900 ? 11.5 : 15) - sp * 2.5, h = 4.2 + sp * 3 - my * 1.5;
-    cam.position.set(Math.cos(a) * rad, h, Math.sin(a) * rad); cam.lookAt(0, 1.5, 0);
-    dust.rotation.y = t * .02 + sp; renderer.render(scene, cam);
+    const wantHQ = !hqBan && lv === 0 && !scrolling && (xv.active || sp < (hqOn ? .12 : .05));
+    if (wantHQ !== hqOn) { hqOn = wantHQ; renderer.setPixelRatio(hqOn ? HQ : LV[lv].pr); resize(); wAcc = wN = 0; }
+    const tr = clock.getElapsedTime(), t = fx.time(tr); if (holder.userData.tick && !reduce) holder.userData.tick(t); try { fx.step(dt, tr); xv.step(dt); } catch (err) { /* never let an effect stop the render loop */ }
+    const K = xv.k, W = innerWidth, H = innerHeight, vo = W > 900 ? Math.round(-W * .27 * (1 - K) + K * 360) + '|0' : '0|' + Math.round(K * H * .1);
+    if (vo !== lastVO) { lastVO = vo; if (W > 900 || K > 0) { const [vx, vy] = vo.split('|').map(Number); cam.setViewOffset(W, H, vx, vy, W, H); } else cam.clearViewOffset(); }
+    holder.scale.setScalar(1 - .4 * K);
+    const a = .7 + sp * Math.PI * 4 + mx * .9 * (1 - K) + xv.yaw, rad = ((W > 900 ? 11.5 : 15) - sp * 2.5) * (1 + .08 * K), h = 4.2 + sp * 3 - my * 1.5 * (1 - K) + 1.4 * K;
+    cam.position.set(Math.cos(a) * rad, h, Math.sin(a) * rad); cam.lookAt(0, 1.5 + 2.0 * K, 0);
+    dust.rotation.y = tr * .02 + sp; renderer.render(scene, cam); if (xv.active) xv.place(cam);
     const op = String(Math.max(.55, 1 - sp * 5).toFixed(2)); if (op !== lastOp) { lastOp = op; el.style.opacity = op; } })(performance.now());
   const refogg = () => { scene.fog.color.set(bgNow()); setGrid(); };
   new MutationObserver(refogg).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
