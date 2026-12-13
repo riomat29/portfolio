@@ -527,6 +527,11 @@ html.xvon .xvt{opacity:0;pointer-events:none}
 .xr.on,.xr:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}.xr.on b{background:var(--acc);color:var(--accfg)}
 @media(max-width:900px){#xvp{right:60px;left:0;top:auto;bottom:0;width:auto;max-height:42vh;max-height:42dvh;border-radius:var(--r) var(--r) 0 0;border-bottom:0}}
 .xb:not(.sel){display:none}
+#jhud{position:absolute;left:77%;top:60vh;transform:translateX(-50%);z-index:2;display:flex;gap:0 16px;padding:7px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold,#e3b94f) 38%,var(--line));background:color-mix(in srgb,var(--panel) 78%,transparent);font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .45s ease}
+#jhud span{display:flex;gap:6px;align-items:baseline}#jhud i{font-style:normal;color:var(--mut)}#jhud b{color:var(--gold,#e3b94f);font-weight:700;min-width:4.2ch;text-align:right}
+html.xvon #jhud{opacity:0}
+@media(max-width:900px){#jhud{left:auto;right:64px;transform:none}}
+@media(max-width:640px){#jhud{display:none}}
 </style>
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}
@@ -597,8 +602,9 @@ $('#hero-text').innerHTML = `
   <p>${esc(P.tagline)}</p>
   <a class="btn pri" href="#projects"><span>Explore projects</span><span class="arw" aria-hidden="true">&rarr;</span></a><a class="btn" href="#contact">Get in touch</a>`;
 $('#hero').insertAdjacentHTML('beforeend', `<button type="button" id="exbtn" class="xvt" aria-haspopup="dialog" aria-label="Open exploded view of the robot"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3.5-7 3.5-7-3.5z"/><path d="M5 11.5l7 3.5 7-3.5"/><path d="M5 16l7 3.5 7-3.5"/></svg><span>Exploded view</span></button>`);
+$('#hero').insertAdjacentHTML('beforeend', `<div id="jhud" aria-hidden="true">${[1,2,3,4,5,6].map(n => `<span><i>J${n}</i><b>0°</b></span>`).join('')}</div>`);
 // keep the trigger beside the robot, just above the stats row, at any screen size
-const placeXT = () => { const b = $('#exbtn'), st = document.querySelector('#hero .hero-stats'); if (b && st) b.style.top = Math.max(70, st.offsetTop - b.offsetHeight - 16) + 'px'; };
+const placeXT = () => { const b = $('#exbtn'), st = document.querySelector('#hero .hero-stats'); if (b && st) { b.style.top = Math.max(70, st.offsetTop - b.offsetHeight - 16) + 'px'; const hd = $('#jhud'); if (hd) hd.style.top = Math.max(60, parseFloat(b.style.top) - hd.offsetHeight - 12) + 'px'; } };
 placeXT(); addEventListener('resize', placeXT); addEventListener('load', placeXT); if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeXT); if (window.ResizeObserver) new ResizeObserver(placeXT).observe($('#hero'));
 
 const sec = (id,title,inner,cls='') => `<section class="s ${cls}" id="${id}"><div class="wrap"><h2>${esc(title)}</h2>${inner}</div></section>`;
@@ -1203,7 +1209,7 @@ const fitInto = (holder, o, size = 4.5) => { const b = new THREE.Box3().setFromO
 
 /* ---------- Fixed background stage: reacts to scroll + mouse ---------- */
 (() => {
-  const el = $('#stage'), renderer = newRenderer(1.25, true); if (!renderer) { const xb = $('#exbtn'); if (xb) xb.hidden = true; return; } el.appendChild(renderer.domElement);
+  const el = $('#stage'), renderer = newRenderer(1.25, true); if (!renderer) { const xb = $('#exbtn'), jh = $('#jhud'); if (xb) xb.hidden = true; if (jh) jh.hidden = true; return; } el.appendChild(renderer.domElement);
   let lostEnv = false; renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lostEnv = true; });
   renderer.domElement.addEventListener('webglcontextrestored', () => { if (lostEnv) { lostEnv = false; try { addEnv(renderer, scene); } catch (err) {} } });
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .1, 200);
@@ -1213,6 +1219,24 @@ const fitInto = (holder, o, size = 4.5) => { const b = new THREE.Box3().setFromO
   let grid = null; const setGrid = () => { if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); } const red = root.dataset.theme === 'red';
     const lt = effTheme() === 'light'; grid = new THREE.GridHelper(40, 80, red ? 0x7a808a : lt ? 0x5f9a72 : 0x3b6a88, red ? 0x9097a1 : lt ? 0x8dbb9b : 0x5b7b93); grid.material.transparent = true; grid.material.opacity = red ? .3 : .35; scene.add(grid); }; setGrid();
   const holder = new THREE.Group(); scene.add(holder); fitInto(holder, buildPlaceholder('robot', { explode: true }), 6.5);
+  // Floor dial around the robot base (protractor ring with degree ticks + a pointer that follows J1). Lives in `holder` so it scales with it; fades out in the exploded view.
+  const dial = (() => { const g = new THREE.Group(), rig = holder.children[0].children[0].userData.rig, xr = holder.children[0].children[0].userData.xr || [];
+    holder.updateMatrixWorld(true); let R = 2.4, cx = 0, cz = 0; const bp = xr.find(x => /^Base plate/.test(x.name)); if (bp) { const bb = new THREE.Box3().setFromObject(bp.o), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()); R = Math.max(sz.x, sz.z) * .5 * 1.38; cx = c.x; cz = c.z; }
+    g.position.set(cx, .02, cz);
+    // Bold dial: ribbons with real world-space width (not 1px lines), so thickness holds at any pixel ratio.
+    const mk = o => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+    const m1 = mk(1), m2 = mk(.85), m3 = mk(1), mp = mk(1);
+    const band = (r0, r1, seg = 160) => { const P = [], I = []; for (let k = 0; k <= seg; k++) { const t = k / seg * Math.PI * 2, c = Math.cos(t), n = Math.sin(t); P.push(c * r0, 0, n * r0, c * r1, 0, n * r1); if (k) { const a = (k - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setIndex(I); return q; };
+    const ticks = (step, every, r0, r1, w, wantMajor) => { const P = [], I = []; for (let d = 0; d < 360; d += step) { const major = d % every === 0; if (major !== wantMajor) continue; const t = d * Math.PI / 180, c = Math.cos(t), n = Math.sin(t), px = -n * w, pz = c * w, b = P.length / 3; P.push(c * r0 - px, 0, n * r0 - pz, c * r0 + px, 0, n * r0 + pz, c * r1 + px, 0, n * r1 + pz, c * r1 - px, 0, n * r1 - pz); I.push(b, b + 1, b + 2, b, b + 2, b + 3); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setIndex(I); return q; };
+    const rw = R * .022;
+    g.add(new THREE.Mesh(band(R - rw, R + rw), m1), new THREE.Mesh(band(R * 1.17 - rw * .8, R * 1.17 + rw * .8), m2));
+    g.add(new THREE.Mesh(ticks(5, 30, R * 1.06, R * 1.17, R * .008, false), m2), new THREE.Mesh(ticks(5, 30, R * 1.03, R * 1.17, R * .017, true), m3));
+    const ptr = new THREE.Group(); const tri = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(R * .98, 0), new THREE.Vector2(R * 1.27, .12 * R), new THREE.Vector2(R * 1.27, -.12 * R)])), mp); tri.rotation.x = -Math.PI / 2; ptr.add(tri); g.add(ptr);
+    holder.add(g);
+    const base = [[m1, 1], [m2, .85], [m3, 1], [mp, 1]];
+    return { color() { try { const cs = getComputedStyle(root), mut = new THREE.Color(cs.getPropertyValue('--mut').trim() || '#A89E8B'), acc = new THREE.Color(cs.getPropertyValue('--acc').trim() || '#2f6bff'); const lite = new THREE.Color(cs.getPropertyValue('--bg').trim() || '#1E1E1C').getHSL({}).l > .55; root.style.setProperty('--gold', lite ? '#8f6516' : '#e3b94f'); m1.color.set(lite ? 0xb8862b : 0xe3b94f); m2.color.set(lite ? 0xc9a04a : 0xb8902f); m3.color.set(lite ? 0x8f6516 : 0xf6dc8e); mp.color.copy(acc); } catch (e) {} },
+      step(K) { const f = Math.max(0, 1 - K * 1.6); base.forEach(([m, o]) => { m.opacity = o * f; }); g.visible = f > .01; if (rig) ptr.rotation.y = rig.turret.rotation.y; } }; })();
+  dial.color();
   const pts = new Float32Array(300 * 3); for (let i = 0; i < pts.length; i++) pts[i] = (Math.random() - .5) * 30;
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pts, 3));
   const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x2f6bff, size: .05, transparent: true, opacity: .6 })); scene.add(dust);
@@ -1363,30 +1387,38 @@ const fitInto = (holder, o, size = 4.5) => { const b = new THREE.Box3().setFromO
   // Perf: this canvas is a full-viewport background, so it must never compete with page scroll. It renders at most 30 fps, and a governor steps resolution/frame rate down if the page still can't hold ~50 fps.
   const LV = [{ gap: 32, pr: Math.min(devicePixelRatio, 1.25) }, { gap: 32, pr: 1 }, { gap: 45, pr: .8 }, { gap: 66, pr: .6 }];
   // Sharp mode: full device resolution (capped at 2x) whenever the hero is on screen or the exploded view is open; cheaper levels while scrolled away. Switched only while scrolling is idle; a device that can't hold the frame rate falls back permanently.
-  const HQ = Math.min(Math.max(devicePixelRatio, 1.5), 2); let hqOn = false, hqBan = false;
+  const HQ = Math.min(Math.max(devicePixelRatio, 1.5), 2); let hqOn = false, hqBan = false, fMin = 1e9;   // fMin = this device's own fastest frame spacing (16.7 ms at 60 Hz, ~33 ms when iOS Low Power Mode caps it to 30 fps)
   let lv = 0, lastR = 0, lastF = 0, wAcc = 0, wN = 0, born = performance.now(), maxS = 1, lastOp = '';
   const calcMax = () => { maxS = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
   calcMax(); addEventListener('resize', calcMax); if ('ResizeObserver' in window) new ResizeObserver(calcMax).observe(document.body);
   const setLv = n => { lv = n; hqOn = false; renderer.setPixelRatio(LV[n].pr); resize(); };
   setLv(0);
+  // Diagnostic badge (shows resolution, governor state and frame cadence): open with ?q=1, or triple-tap the joint readout.
+  let badge = null; const showBadge = () => { if (badge) { badge.remove(); badge = null; return; } badge = document.createElement('div'); badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:999;font:11px/1.3 ui-monospace,monospace;background:rgba(0,0,0,.82);color:#7CFC8A;padding:4px 7px;border-radius:6px;pointer-events:none'; document.body.appendChild(badge); const tick = () => { if (!badge) return; badge.textContent = `pr ${renderer.getPixelRatio()} lv ${lv} hq ${hqOn ? 'on' : hqBan ? 'BANNED' : 'off'} cad ${fMin > 1e8 ? '-' : fMin.toFixed(1)}ms buf ${renderer.domElement.width}`; setTimeout(tick, 500); }; tick(); };
+  if (/[?&]q=1/.test(location.search)) showBadge();
+  { const jh = $('#jhud'); let taps = []; if (jh) { jh.style.pointerEvents = 'auto'; jh.addEventListener('click', () => { const n = performance.now(); taps = taps.filter(t => n - t < 900); taps.push(n); if (taps.length >= 3) { taps = []; showBadge(); } }); } }
+  // Live joint readout (J1-J6, degrees): reads the real joint rotations of the hero robot, wrapped to +-180, ~8 updates/s, only while the hero is on screen and the exploded view is closed.
+  const jEl = [...document.querySelectorAll('#jhud b')], jRig = holder.children[0].children[0].userData.rig, jKeys = [['turret', 'y'], ['shoulder', 'z'], ['elbow', 'z'], ['roll', 'x'], ['bend', 'z'], ['flange', 'x']], jLast = []; let jT = 0;
+  const jDeg = r => { const d = Math.round(((r * 180 / Math.PI + 180) % 360 + 360) % 360 - 180); return d === 0 ? 0 : d; };
+  const jhud = now => { if (now - jT < 120 || !jRig || xv.active || scrollY > innerHeight * .9) return; jT = now; jKeys.forEach(([k, ax], i) => { const d = jDeg(jRig[k].rotation[ax]); if (d !== jLast[i] && jEl[i]) { jLast[i] = d; jEl[i].textContent = (d < 0 ? '\u2212' : d > 0 ? '+' : '') + Math.abs(d) + '\u00b0'; } }); };
   (function loop(now) { requestAnimationFrame(loop);
     if (document.hidden || modalEl.classList.contains('open') || document.getElementById('intro')) { lastF = now; wAcc = wN = 0; return; }
-    const fd = now - lastF; lastF = now;
-    if (now - born > 2500 && lv < LV.length - 1 && fd < 1000) { wAcc += fd; if (++wN >= 45) { if (wAcc / wN > 24) { if (hqOn) { hqBan = true; hqOn = false; renderer.setPixelRatio(LV[lv].pr); resize(); } else setLv(lv + 1); } wAcc = wN = 0; } }
+    const fd = now - lastF; lastF = now; if (fd > 8 && fd < fMin) fMin = fd;
+    if (now - born > 2500 && lv < LV.length - 1 && fd < 1000) { wAcc += fd; if (++wN >= 45) { if (wAcc / wN > Math.max(24, fMin * 1.45)) { if (hqOn) { hqBan = true; hqOn = false; renderer.setPixelRatio(LV[lv].pr); resize(); } else setLv(lv + 1); } wAcc = wN = 0; } }
     if (now - lastR < LV[lv].gap) return;
     const dt = Math.min(100, now - lastR); lastR = now;
     const p = scrollY / maxS; sp += (p - sp) * (1 - Math.pow(.94, dt / 16.7));
     const wantHQ = !hqBan && lv === 0 && !scrolling && (xv.active || sp < (hqOn ? .12 : .05));
     if (wantHQ !== hqOn) { hqOn = wantHQ; renderer.setPixelRatio(hqOn ? HQ : LV[lv].pr); resize(); wAcc = wN = 0; }
-    const tr = clock.getElapsedTime(), t = fx.time(tr); if (holder.userData.tick && !reduce) holder.userData.tick(t); try { fx.step(dt, tr); xv.step(dt); } catch (err) { /* never let an effect stop the render loop */ }
+    const tr = clock.getElapsedTime(), t = fx.time(tr); if (holder.userData.tick && !reduce) holder.userData.tick(t); try { fx.step(dt, tr); xv.step(dt); jhud(now); } catch (err) { /* never let an effect stop the render loop */ }
     const K = xv.k, W = innerWidth, H = innerHeight, vo = W > 900 ? Math.round(-W * .27 * (1 - K) + K * 360) + '|0' : '0|' + Math.round(K * H * .1);
     if (vo !== lastVO) { lastVO = vo; if (W > 900 || K > 0) { const [vx, vy] = vo.split('|').map(Number); cam.setViewOffset(W, H, vx, vy, W, H); } else cam.clearViewOffset(); }
-    holder.scale.setScalar(1 - .4 * K);
+    holder.scale.setScalar(1 - .4 * K); dial.step(K);
     const a = .7 + sp * Math.PI * 4 + mx * .9 * (1 - K) + xv.yaw, rad = ((W > 900 ? 11.5 : 15) - sp * 2.5) * (1 + .08 * K), h = 4.2 + sp * 3 - my * 1.5 * (1 - K) + 1.4 * K;
     cam.position.set(Math.cos(a) * rad, h, Math.sin(a) * rad); cam.lookAt(0, 1.5 + 2.0 * K, 0);
     dust.rotation.y = tr * .02 + sp; renderer.render(scene, cam); if (xv.active) xv.place(cam);
     const op = String(Math.max(.55, 1 - sp * 5).toFixed(2)); if (op !== lastOp) { lastOp = op; el.style.opacity = op; } })(performance.now());
-  const refogg = () => { scene.fog.color.set(bgNow()); setGrid(); };
+  const refogg = () => { scene.fog.color.set(bgNow()); setGrid(); dial.color(); };
   new MutationObserver(refogg).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 
