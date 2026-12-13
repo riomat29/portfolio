@@ -176,6 +176,21 @@ window.PORTFOLIO = {
       model: "", placeholder: "weldcell", image: "", links: []
     },
     {
+      id: "robotstudio-simulation",
+      draft: true,   // DRAFT: hidden on the live site. Fill in the real details, then change to draft: false (or delete this line).
+      title: "ABB RobotStudio Project",
+      tag: "Robotics · Simulation · Automation",
+      status: "In progress", dates: "",
+      summary: "Details to be added.",
+      bullets: ["Details to be added."],
+      tools: ["ABB RobotStudio"],
+      problem: "To be added.",
+      approach: ["To be added."],
+      results: ["To be added."],
+      learned: ["To be added."],
+      model: "", placeholder: "arm", image: "", links: []
+    },
+    {
       id: "traffic-light-plc-hmi",
       title: "Four-Way Traffic Light Control with HMI",
       tag: "Automation · PLC",
